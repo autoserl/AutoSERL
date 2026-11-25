@@ -381,8 +381,10 @@ class auto_intervention_wrapper(gym.ActionWrapper):
             demo_tcp_list = []
             demo_data_list = demo_data
             for data in demo_data_list:
-                demo_tcp_list.append(data['observations']['state'][0][4:11])
-            curr_demo_tcp_list = np.array(copy.deepcopy(demo_tcp_list))
+                demo_tcp_list.append(data['observations']['state'][0][4:10])
+            curr_demo_tcp_list = np.zeros((len(demo_tcp_list), 7))
+            curr_demo_tcp_list[:, :3] = np.array(copy.deepcopy(demo_tcp_list))[:, :3]
+            curr_demo_tcp_list[:, 3:] = R.from_euler("xyz", np.array(copy.deepcopy(demo_tcp_list))[:, 3:]).as_quat()
             
             curr_demo_tcp_list[:, :3] = R.from_euler("xyz", np.tile(self.demo_initial_tcp_pose[3:], (len(curr_demo_tcp_list), 1))).apply(curr_demo_tcp_list[:, :3]) + np.tile(self.demo_initial_tcp_pose[:3], (len(curr_demo_tcp_list), 1))
             curr_demo_tcp_list[:, 3:] = (R.from_euler("xyz", np.tile(self.demo_initial_tcp_pose[3:], (len(curr_demo_tcp_list), 1)))*R.from_quat(curr_demo_tcp_list[:, 3:])).as_quat()
